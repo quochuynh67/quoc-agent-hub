@@ -1,0 +1,26 @@
+{
+  "defaultWorkspace": "C:\\path\\to\\your\\repo",
+  "repos": [
+    {"name": "my-repo", "path": "C:\\path\\to\\your\\repo"}
+  ],
+  "larkPersonal": {
+    "profile": "your-lark-profile",
+    "lookbackDays": 7,
+    "bugKeywords": ["bug", "lỗi", "crash"]
+  },
+  "grafana": {
+    "keyInKeychain": false,
+    "bifrostUrl": "",
+    "selector": "",
+    "datasourceUid": ""
+  },
+  "modelPolicy": {
+    "codingPrimary": "claude",
+    "reviewers": [],
+    "reviewCount": 2,
+    "maxRounds": 2,
+    "reviewReplies": true,
+    "reviewFixes": true,
+    "allowSelfReview": false
+  }
+}

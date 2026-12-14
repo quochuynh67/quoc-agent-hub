@@ -1,0 +1,72 @@
+{
+  "port": 8787,
+  "host": "127.0.0.1",
+  "allowedOrigins": [],
+  "dataDir": "./data",
+  "pollMinutes": 5,
+  "autoAnalyze": true,
+  "autoReply": true,
+  "botDirectChat": true,
+  "autoImplement": true,
+  "autoSolveBugs": false,
+  "defaultAgent": "auto",
+  "modelPolicy": {
+    "codingPrimary": "claude",
+    "larkCuliProvider": "claude",
+    "larkCuliModel": "haiku",
+    "fullstackModel": "opus",
+    "reviewers": ["codex"],
+    "maxRounds": 2,
+    "reviewReplies": true,
+    "reviewFixes": true
+  },
+  "defaultWorkspace": "/absolute/path/to/main-workspace",
+  "repoRoot": "/absolute/path/to/projects",
+  "larkPersonal": {
+    "enabled": true,
+    "command": "lark-cli",
+    "profile": "your-lark-profile",
+    "eventsEnabled": true,
+    "botDirectChatId": null,
+    "botDirectFallbackMinutes": 2,
+    "searchIntervalMinutes": 30,
+    "botOpenId": null,
+    "lookbackDays": 7,
+    "bugKeywords": ["bug", "lỗi", "crash"]
+  },
+  "repos": [
+    {"name": "my-app", "path": "/absolute/path/to/my-app"}
+  ],
+  "gitlabRepos": [
+    {"name": "my-backend", "remote": "git@git.example.com:team/my-backend.git"}
+  ],
+  "gitlabIssues": {"host": "git.example.com", "tokenEnv": "AGENT_HUB_GITLAB_TOKEN", "tokenCommand": ["security", "find-generic-password", "-s", "agent-hub-gitlab", "-w"]},
+  "customSources": [],
+  "analysisSources": [
+    {"id": "sentry", "name": "Sentry", "kind": "errors", "command": "/absolute/path/to/sentry-query", "args": ["search", "{query}"], "enabled": false}
+  ],
+  "quotaProbes": [
+    {"id": "claude", "name": "Claude Code", "kind": "model", "command": "/absolute/path/to/claude-quota-json", "args": [], "enabled": false}
+  ],
+  "agentClis": [
+    {"id": "my-agent", "name": "My Agent CLI", "command": "my-agent", "versionArgs": ["--version"], "reviewArgs": ["review", "{prompt}"], "installHint": "See your team's install guide", "installUrl": "https://example.com/install"}
+  ],
+  "slack": {
+    "tokenEnv": "AGENT_HUB_SLACK_TOKEN",
+    "socketMode": true,
+    "appTokenEnv": "AGENT_HUB_SLACK_APP_TOKEN",
+    "selfUserId": "U0123456789",
+    "targets": [
+      {"id": "C0123456789", "name": "team-dev", "kind": "channel"},
+      {"id": "D0123456789", "name": "teammate", "kind": "dm"}
+    ]
+  },
+  "lark": {
+    "appIdEnv": "AGENT_HUB_LARK_APP_ID",
+    "appSecretEnv": "AGENT_HUB_LARK_APP_SECRET",
+    "targets": [
+      {"id": "oc_abc", "name": "team-dev", "kind": "chat"},
+      {"id": "ou_abc", "name": "teammate", "kind": "open_id"}
+    ]
+  }
+}

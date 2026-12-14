@@ -1,0 +1,27 @@
+# Machine-specific settings and live state
+config.json
+config.local.json
+data/
+.env
+.env.*
+!.env.example
+
+# Credentials and exported sign-in material
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*login-qr*
+*auth-qr*
+
+# Dependencies and generated files
+node_modules/
+web/dist/
+dist-package/
+build
+*.log
+.DS_Store
+
+# Internal planning notes; README is the public project guide
+AI-Oncall-24x7.md

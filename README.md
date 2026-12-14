@@ -1,5 +1,9 @@
 # Agent Hub
 
+![Mockup giao diện Trợ lý chat Agent Hub](docs/agent-hub-chat-mockup.svg)
+
+*Mockup dùng dữ liệu minh họa; giao diện thực tế phụ thuộc vào kết nối và cấu hình của host.*
+
 Agent Hub là trạm làm việc AI chạy trên một máy host luôn bật. Nó đọc tin từ Lark (tài khoản cá nhân và bot), Slack, repo local, GitLab và các nguồn log do bạn cấu hình; sau đó dùng Claude Code hoặc Codex để phân tích, soạn trả lời và chuẩn bị bản vá. Mọi việc gửi ra ngoài đều cần người dùng xác nhận, trừ khi bạn bật tự động trả lời.
 
 Tài liệu này là **nguồn duy nhất** cho dự án. Cả Claude Code (qua `CLAUDE.md`) và Codex (qua `AGENTS.md`) đều phải đọc tài liệu này trước khi sửa code. Khi thay đổi hành vi, cập nhật đúng mục liên quan ở đây trong cùng thay đổi.

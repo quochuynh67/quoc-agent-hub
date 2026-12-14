@@ -126,6 +126,7 @@ else {fs.appendFileSync(process.env.MOCK_REVIEW_FILE,args.join(' ')+'\\n');const
     const text = sent[0][sent[0].indexOf('--text') + 1];
     assert.match(text, /<at user_id="ou_reporter">Minh<\/at>/);
     assert.match(text, /CC: <at user_id="ou_cc">QA<\/at>/);
+    assert.doesNotMatch(text, /Agent:|Model:|không kiểm chứng|tự review/);
     await post('/api/scan');
     await waitFor(async () => (await get('/api/scan')).status === 'idle');
     assert.equal((await fs.readFile(replyFile, 'utf8')).trim().split('\n').length, 1);

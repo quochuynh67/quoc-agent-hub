@@ -289,7 +289,7 @@ Argo CD dùng `argo_cd.mjs` để đọc `GET /api/v1/applications` qua HTTPS, c
 
 - **Đánh dấu đã đọc / đã xử lý.** Mỗi tin có nút **Đánh dấu đã đọc**. Bug và việc khác có nút **Đã xử lý / không liên quan**. Mục đã đánh dấu chuyển sang bộ lọc **Đã xử lý** và không hiện trong danh sách chính. Trạng thái lưu tại `data/local/marks.json` (khóa theo nguồn + id, bug theo repo + số issue, việc theo nguồn + tiêu đề); xóa file để reset. Đưa lại bằng **Đưa lại** hoặc **Bỏ đánh dấu đã đọc**. Đây chỉ là trạng thái hiển thị, không gửi gì tới Lark hay GitLab.
 
-- **Chat nhanh.** Tin tag Assistant hoặc DM ngắn, không có dấu hiệu cần tra cứu (chào, xin quote, cảm ơn…), được trả lời trực tiếp bằng một lượt model: không mở repo, không lấy log/Meegle/tài liệu, không qua reviewer. Có chữ liên quan tới bug, code, log, tài liệu, tin nhắn, link hoặc đã có ngữ cảnh thread thì đi đường phân tích đầy đủ. Dòng cuối ghi “Trợ lý chat · không kiểm chứng”.
+- **Chat nhanh.** Tin tag Assistant hoặc DM ngắn, không có dấu hiệu cần tra cứu (chào, xin quote, cảm ơn…), được trả lời trực tiếp bằng một lượt model: không mở repo, không lấy log/Meegle/tài liệu, không qua reviewer. Có chữ liên quan tới bug, code, log, tài liệu, tin nhắn, link hoặc đã có ngữ cảnh thread thì đi đường phân tích đầy đủ.
 - Câu hỏi về GitLab, pipeline, Argo CD, Kubernetes, pod, namespace và môi trường triển khai luôn đi đường điều tra. Câu hỏi tiếp nối về tiến độ hoặc nguyên nhân trong thread kỹ thuật được chuyển cho Fullstack Developer dù lượt mới không nhắc lại chữ “bug”.
 
 ### 7.2. Phân tích và trả lời trong thread
@@ -315,7 +315,7 @@ Trợ lý chia việc cho hai agent:
 - Web chat tự chọn agent cũng dựa vào các lượt trước trong cùng cuộc chat. Câu hỏi tổng hợp/ưu tiên công việc tự đọc tin tag bạn hoặc Assistant trong 7 ngày từ các chat tài khoản hiện tại truy cập được, đọc thêm ngữ cảnh gần đây của tối đa bốn chat liên quan, cùng việc hoàn thành/đang mở của chính bạn trên Meegle. Developer còn nhận bằng chứng từ các nguồn phân tích đang bật (Meegle, tài liệu Lark, Grafana Loki) và trạng thái lỗi từng nguồn. Những chat riêng giữa người khác mà tài khoản hiện tại không tham gia không thể đọc. Chưa có Argo CD API/CLI được xác thực trên host thì agent phải nói rõ chưa xác minh bản đang chạy, không suy từ commit hay repo.
 - Job phân tích ghi các repo GitLab tải không được vào `repoUnavailable` và nêu rõ chúng trong ngữ cảnh của Developer. Quyền xem project trên web không đồng nghĩa với quyền clone bằng tiến trình host; thiếu mã backend phải được nói rõ, không suy từ frontend.
 
-Mỗi kết quả phân tích gửi trong Lark có dòng cuối ghi rõ **Agent · Model · cách kiểm chứng** (ví dụ `Agent: Lark Culi · Model: Claude · không kiểm chứng`). Việc đọc tin trực tiếp không dùng model nên ghi “không dùng”.
+Tin gửi trong Lark chỉ chứa nội dung trả lời; không thêm chữ ký Agent, Model hoặc cách kiểm chứng. Tên agent, model và kết quả kiểm chứng vẫn được lưu trong job và hiển thị ở Agent Hub để kiểm tra nội bộ.
 
 Câu hỏi kiểu “tôi và <tên> xưng hô thế nào” được Lark Culi đọc tối đa 50 tin riêng mới nhất rồi trả lời, nên không cần bước “đọc thêm”.
 

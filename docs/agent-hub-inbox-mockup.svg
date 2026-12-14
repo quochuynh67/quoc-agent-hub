@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Agent Hub work inbox mockup with sample data">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111c2c"/><stop offset="1" stop-color="#090f1d"/></linearGradient>
+    <linearGradient id="accent" x2="1" y2="1"><stop stop-color="#3ce0be"/><stop offset="1" stop-color="#4e97ff"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#000" flood-opacity=".24"/></filter>
+    <style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#e9eef8}.muted{fill:#8c9bb2}.teal{fill:#49dfbf}.small{font-size:14px}.tiny{font-size:12px}.body{font-size:16px}.title{font-size:27px;font-weight:700}.section{font-size:19px;font-weight:700}.bold{font-weight:700}</style>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <circle cx="1160" cy="30" r="380" fill="#164e65" opacity=".12"/>
+  <rect x="26" y="24" width="1388" height="852" rx="26" fill="#0c1423" stroke="#27354c" filter="url(#shadow)"/>
+  <rect x="26" y="24" width="244" height="852" rx="26" fill="#0d1626"/><path d="M270 24v852" stroke="#25334b"/>
+  <rect x="48" y="49" width="42" height="42" rx="12" fill="#123a3c"/><path d="m69 59 12 7v14l-12 7-12-7V66z" fill="none" stroke="#49dfbf" stroke-width="2"/>
+  <text x="105" y="68" class="body bold">Agent Hub</text><text x="105" y="87" class="tiny muted">Trạm làm việc AI</text>
+  <text x="57" y="150" class="small muted">⌗  Tổng quan</text>
+  <rect x="41" y="169" width="214" height="43" rx="12" fill="#172239"/><rect x="41" y="169" width="4" height="43" rx="2" fill="#47dcb9"/>
+  <text x="57" y="196" class="small bold">▣  Việc cần xử lý</text><rect x="218" y="180" width="24" height="22" rx="11" fill="#264463"/><text x="226" y="195" class="tiny">3</text>
+  <text x="57" y="246" class="small muted">➤  Nhắn tin riêng</text><text x="57" y="294" class="small muted">◇  Trợ lý chat</text><text x="57" y="342" class="small muted">☷  Hệ thống</text>
+  <circle cx="58" cy="809" r="5" fill="#47dcb9"/><text x="73" y="814" class="small">Host đang hoạt động</text><text x="57" y="839" class="tiny muted">Lark đã kết nối · 2 agent sẵn sàng</text>
+  <text x="306" y="72" class="tiny teal" letter-spacing="2">VIỆC CẦN XỬ LÝ</text><text x="306" y="110" class="title">Từ tin nhắn đến hành động</text>
+  <text x="306" y="137" class="small muted">Xem ngữ cảnh, kiểm tra bằng chứng và duyệt phản hồi trong cùng một luồng.</text>
+  <rect x="1237" y="66" width="135" height="42" rx="12" fill="#172239" stroke="#2a3850"/><text x="1264" y="92" class="small">↻  Làm mới</text>
+  <rect x="298" y="166" width="1074" height="60" rx="16" fill="#121c2c" stroke="#2a3850"/>
+  <rect x="309" y="177" width="127" height="38" rx="12" fill="#1c4042"/><text x="328" y="202" class="small bold teal">Tin nhắn  3</text>
+  <text x="456" y="202" class="small muted">Bug  1</text><text x="539" y="202" class="small muted">Việc khác  2</text>
+  <rect x="795" y="180" width="218" height="32" rx="16" fill="#0c1422" stroke="#2d3e56"/><rect x="800" y="184" width="109" height="24" rx="12" fill="#253d4d"/>
+  <text x="814" y="201" class="tiny teal bold">Chưa xử lý</text><text x="926" y="201" class="tiny muted">Đã xử lý</text>
+  <rect x="1216" y="176" width="140" height="40" rx="11" fill="#3bc9ad"/><text x="1235" y="202" class="small bold">＋ Soạn tin mới</text>
+  <rect x="298" y="242" width="437" height="598" rx="19" fill="#121c2c" stroke="#2a3850"/>
+  <text x="322" y="277" class="section">Tin cần xử lý</text><text x="322" y="299" class="small muted">3 / 3 tin</text>
+  <rect x="321" y="318" width="388" height="35" rx="10" fill="#0c1422" stroke="#2a3850"/>
+  <rect x="325" y="322" width="105" height="27" rx="8" fill="#1e4442"/><text x="342" y="341" class="tiny teal bold">Tất cả  3</text>
+  <text x="450" y="341" class="tiny muted">Bug  1</text><text x="529" y="341" class="tiny muted">Tag bạn  2</text>
+  <rect x="321" y="364" width="388" height="39" rx="10" fill="#0c1422" stroke="#2a3850"/><text x="339" y="389" class="small muted">⌕  Tìm người, chat, nội dung…</text>
+  <rect x="314" y="418" width="405" height="135" rx="14" fill="#192e35" stroke="#48dbbd"/>
+  <rect x="330" y="433" width="47" height="23" rx="11" fill="#1a3854"/><text x="340" y="449" class="tiny">Lark</text><text x="387" y="450" class="small bold">Đồng nghiệp A</text><text x="636" y="449" class="tiny muted">09:42</text>
+  <text x="330" y="475" class="tiny muted">Nhóm Sản phẩm</text><text x="330" y="501" class="small">Nhờ kiểm tra lỗi đăng nhập sau bản</text><text x="330" y="523" class="small">triển khai sáng nay…</text>
+  <rect x="330" y="531" width="41" height="16" rx="8" fill="#4a2839"/><text x="340" y="543" class="tiny">Bug</text>
+  <rect x="380" y="531" width="64" height="16" rx="8" fill="#4a3b26"/><text x="389" y="543" class="tiny">Tag bạn</text>
+  <rect x="314" y="563" width="405" height="112" rx="14" fill="#0c1422" stroke="#2a3850"/>
+  <rect x="330" y="578" width="47" height="23" rx="11" fill="#1a3854"/><text x="340" y="594" class="tiny">Lark</text><text x="387" y="595" class="small bold">Đồng nghiệp B</text><text x="636" y="594" class="tiny muted">08:18</text>
+  <text x="330" y="620" class="tiny muted">Nhóm Vận hành</text><text x="330" y="647" class="small">Cho mình xin trạng thái deploy mới nhất.</text>
+  <rect x="314" y="685" width="405" height="112" rx="14" fill="#0c1422" stroke="#2a3850"/>
+  <rect x="330" y="700" width="47" height="23" rx="11" fill="#1a3854"/><text x="340" y="716" class="tiny">Lark</text><text x="387" y="717" class="small bold">Đồng nghiệp C</text><text x="636" y="716" class="tiny muted">Hôm qua</text>
+  <text x="330" y="742" class="tiny muted">Nhóm Dự án</text><text x="330" y="769" class="small">@Bạn xem giúp tài liệu kế hoạch nhé.</text>
+  <rect x="751" y="242" width="621" height="598" rx="19" fill="#121c2c" stroke="#2a3850"/>
+  <text x="776" y="278" class="section">Điều tra và trả lời</text><text x="1329" y="278" class="small muted">✕</text><path d="M776 297h572" stroke="#27364b"/>
+  <text x="778" y="326" class="tiny teal" letter-spacing="1">LARK · NHÓM SẢN PHẨM</text><text x="778" y="355" class="section">Đồng nghiệp A</text><text x="778" y="378" class="tiny muted">09:42 · Hôm nay</text>
+  <rect x="1190" y="323" width="79" height="25" rx="12" fill="#4a2839"/><text x="1210" y="340" class="tiny">Báo bug</text>
+  <rect x="1279" y="323" width="66" height="25" rx="12" fill="#4a3b26"/><text x="1293" y="340" class="tiny">@ Tag bạn</text>
+  <rect x="776" y="398" width="570" height="100" rx="14" fill="#0c1422" stroke="#2a3850"/>
+  <text x="795" y="425" class="tiny teal bold">TIN GỐC</text><text x="795" y="452" class="small">Nhờ kiểm tra lỗi đăng nhập sau bản triển khai</text><text x="795" y="475" class="small">sáng nay. Một số người dùng bị quay về màn hình đầu.</text>
+  <rect x="776" y="515" width="570" height="78" rx="14" fill="#0f2330" stroke="#31576b"/>
+  <text x="795" y="540" class="tiny teal bold">DEVELOPER · ĐANG KIỂM TRA</text><text x="795" y="565" class="small">Đối chiếu log, source code và bản deploy gần nhất.</text>
+  <text x="778" y="626" class="tiny teal bold" letter-spacing="1">BẢN NHÁP PHẢN HỒI</text>
+  <rect x="776" y="641" width="570" height="111" rx="14" fill="#0c1422" stroke="#2a3850"/>
+  <text x="795" y="669" class="small">Mình đã ghi nhận sự cố và đang đối chiếu log</text><text x="795" y="692" class="small">với bản triển khai gần nhất. Mình sẽ cập nhật</text><text x="795" y="715" class="small">ngay khi xác định được nguyên nhân.</text>
+  <text x="778" y="781" class="tiny muted">Dữ liệu minh họa · Kiểm tra lại bản nháp trước khi gửi.</text>
+  <rect x="1221" y="765" width="125" height="47" rx="11" fill="url(#accent)"/><text x="1245" y="794" class="small bold">➤  Gửi trả lời</text>
+</svg>

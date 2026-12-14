@@ -116,6 +116,7 @@ export function createPersonalLarkConnector({ run, options = {} }) {
   const directRecipients = new Map();
   let selfContactCache = null;
   let selfId;
+  let assistantAppId;
   let canSend = false;
   let canSendBot = false;
   let canRead = false;
@@ -127,7 +128,6 @@ export function createPersonalLarkConnector({ run, options = {} }) {
   const pushedMessages = new Map();
   const searchIntervalMs = Math.max(1, Number(options.searchIntervalMinutes) || 30) * 60_000;
   const lookbackDays = Math.max(1, Math.min(30, Number(options.lookbackDays) || 7));
-  const includeAppMessages = options.includeAppMessages === true;
 
   async function cli(args, timeout = 60_000) {
     const commandArgs = options.profile ? ['--profile', options.profile, ...args] : args;
@@ -162,6 +162,7 @@ export function createPersonalLarkConnector({ run, options = {} }) {
   async function status() {
     try {
       const result = await cli(['auth', 'status', '--json'], 10_000);
+      assistantAppId = result.appId || assistantAppId;
       const user = result.identities?.user;
       selfId = user?.openId || selfId;
       const scopes = new Set(String(user?.scope || '').split(/[\s,]+/));
@@ -190,12 +191,13 @@ export function createPersonalLarkConnector({ run, options = {} }) {
     }
   }
 
-  async function search(query, atMe = false) {
+  async function search(query, { atMe = false, atChatterId = null } = {}) {
     const start = new Date(Date.now() - lookbackDays * 86_400_000)
         .toISOString().slice(0, 19) + '+00:00';
     return cli(['im', '+messages-search', '--as', 'user', '--query', query,
-      '--start', start, '--page-size', '50', '--page-limit', '2',
-      '--no-reactions', '--format', 'json', ...(atMe ? ['--is-at-me'] : [])], 90_000);
+      '--start', start, '--page-size', '50', '--page-limit', '4',
+      '--no-reactions', '--format', 'json', ...(atMe ? ['--is-at-me'] : []),
+      ...(atChatterId ? ['--at-chatter-ids', atChatterId] : [])], 90_000);
   }
 
   async function listMessages({ forceSearch = false } = {}) {
@@ -206,7 +208,7 @@ export function createPersonalLarkConnector({ run, options = {} }) {
       return { ...(lastResult || { testItems: [], errors: [] }),
         items: [...new Map([...pushedMessages.values(),
         ...(lastResult?.items || [])].map(item => [item.id, item])).values()]
-        .sort((a, b) => b.time.localeCompare(a.time)).slice(0, 100) };
+        .sort((a, b) => b.time.localeCompare(a.time)).slice(0, 200) };
     }
     if (!canRead) return { items: [], testItems: [], errors: [
       'Lark thiếu quyền search:message và im:message.reactions:read; cấp lại cùng quyền gửi để tải inbox.',
@@ -217,32 +219,45 @@ export function createPersonalLarkConnector({ run, options = {} }) {
     const testById = new Map();
     const appIds = new Set();
     const errors = [];
-    function add(raw, tagged) {
-      if (raw.sender?.sender_type === 'app' && !includeAppMessages) {
-        if (raw.message_id) appIds.add(raw.message_id);
-        return;
-      }
-      if (selfId && raw.sender?.id === selfId) {
+    function add(raw, { fromAtMe = false } = {}) {
+      const mentions = raw.mentions || [];
+      const ownerMention = mentions.some(mention => mention.id === selfId) ||
+        (fromAtMe && mentions.length === 0);
+      const assistantMention = mentions.some(mention =>
+        mention.id === options.botOpenId || mention.id === assistantAppId);
+      if (!ownerMention && !assistantMention) return; // --at-chatter-ids may also return @all.
+      if (raw.sender?.sender_type === 'app' && raw.message_id) appIds.add(raw.message_id);
+      if (selfId && raw.sender?.id === selfId && !assistantMention) {
         const item = normalizePersonalMessage(raw, false);
         if (item) testById.set(item.id, { ...item, selfTest: true });
         return;
       }
-      const item = normalizePersonalMessage(raw, tagged, selfId);
+      const item = normalizePersonalMessage(raw, true, selfId,
+        { allowSelf: assistantMention });
+      if (item) item.assistantMention = assistantMention;
       if (item && !byId.has(item.id)) byId.set(item.id, item);
     }
     try {
-      const result = await search('', true);
-      for (const raw of recordsFromCli(result)) {
-        add(raw, mentionsIdentity(raw.mentions, { selfId, botOpenId: options.botOpenId }));
-      }
+      const result = await search('', { atMe: true });
+      for (const raw of recordsFromCli(result)) add(raw, { fromAtMe: true });
     } catch (error) {
       const detail = larkErrorMessage(error);
       if (detail.includes('99991403')) quotaBlockedUntil = Date.now() + 30 * 60_000;
       errors.push(`Lark @me: ${detail}`);
     }
+    if (options.botOpenId && quotaBlockedUntil <= Date.now()) {
+      try {
+        const result = await search('', { atChatterId: options.botOpenId });
+        for (const raw of recordsFromCli(result)) add(raw);
+      } catch (error) {
+        const detail = larkErrorMessage(error);
+        if (detail.includes('99991403')) quotaBlockedUntil = Date.now() + 30 * 60_000;
+        errors.push(`Lark @Assistant: ${detail}`);
+      }
+    }
     if (quotaBlockedUntil > Date.now()) return { items: [...pushedMessages.values()],
       testItems: [], errors };
-    const items = [...byId.values()].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 100);
+    const items = [...byId.values()].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 200);
     const testItems = [...testById.values()].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 10);
     for (const item of [...items, ...testItems]) {
       messageCache.set(item.id, item);
@@ -256,7 +271,7 @@ export function createPersonalLarkConnector({ run, options = {} }) {
       diagnostics: { selfMessages: testById.size, appMessages: appIds.size } };
     return { ...lastResult, items: [...new Map([...pushedMessages.values(), ...items]
       .map(item => [item.id, item])).values()]
-      .sort((a, b) => b.time.localeCompare(a.time)).slice(0, 100) };
+      .sort((a, b) => b.time.localeCompare(a.time)).slice(0, 200) };
   }
 
   function ingestEvent(event, { botChat = false } = {}) {
@@ -273,17 +288,19 @@ export function createPersonalLarkConnector({ run, options = {} }) {
       botDirect,
       sender: { id: event.sender_id, sender_type: 'user' },
       mentions: Array.isArray(event.mentions) ? event.mentions : [] };
-    const tagged = mentionsIdentity(raw.mentions, { selfId, botOpenId: options.botOpenId });
+    const tagged = mentionsIdentity(raw.mentions, { selfId, botOpenId: options.botOpenId }) ||
+      raw.mentions.some(mention => mention.id === assistantAppId);
     const ownerGroup = event.sender_id === selfId && event.chat_type !== 'p2p';
     if (ownerGroup && !raw.mentions.some(mention =>
-      mention.id === options.botOpenId)) return null;
+      mention.id === options.botOpenId || mention.id === assistantAppId)) return null;
     const item = normalizePersonalMessage(raw, tagged, selfId,
       { allowSelf: raw.botDirect || ownerGroup });
     if (!item) return null;
     item.assistantMention = !raw.botDirect && raw.mentions.some(mention =>
-      mention.id === options.botOpenId);
+      mention.id === options.botOpenId || mention.id === assistantAppId);
     item.botMentionName = item.assistantMention
-      ? raw.mentions.find(mention => mention.id === options.botOpenId)?.name || '' : '';
+      ? raw.mentions.find(mention => mention.id === options.botOpenId ||
+        mention.id === assistantAppId)?.name || '' : '';
     pushedMessages.set(item.id, item);
     messageCache.set(item.id, item);
     discoveredTargets.set(item.targetId, { id: item.targetId, name: item.targetName,

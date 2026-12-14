@@ -168,7 +168,7 @@ Các khóa chính:
 | `analysisSources` | Nguồn phân tích: `{id, name, kind, command, args, enabled}` | `[]` |
 | `quotaProbes` | Script trả JSON quota (xem mục 7.9) | `[]` |
 | `agentClis` | CLI tự khai báo: `{id, name, command, versionArgs, reviewArgs, installHint, installUrl}` | `[]` |
-| `larkPersonal` | `{profile, lookbackDays, bugKeywords, eventsEnabled, searchIntervalMinutes, botOpenId, botDirectFallbackMinutes, includeAppMessages}` | — |
+| `larkPersonal` | `{profile, lookbackDays, eventsEnabled, searchIntervalMinutes, botOpenId, botDirectFallbackMinutes}` | — |
 | `lark` | Bot Lark: `{appIdEnv, appSecretEnv, targets}` | — |
 | `slack` | Slack: `{tokenEnv, appTokenEnv, socketMode, selfUserId, targets}` | — |
 | `allowedOrigins` | Origin được phép gọi API | — |
@@ -278,9 +278,9 @@ Argo CD dùng `argo_cd.mjs` để đọc `GET /api/v1/applications` qua HTTPS, c
 - Quét định kỳ các nguồn đã cấu hình. Lượt quét đầu tiên của mỗi nguồn chỉ ghi mốc tin đã thấy, không tự xử lý tin cũ.
 - **Follow-up trong thread.** Sau khi một thread được tag, tin tiếp theo của chủ tài khoản trong cùng thread (trong 2 giờ) được trả lời theo ngữ cảnh nếu nhắc tới bạn/Assistant hoặc là lựa chọn số đang chờ. Trạng thái nằm trong bộ nhớ, khởi động lại host sẽ xóa.
 - **Chỉ tin được tag mới vào hàng việc.** Việc cần xử lý gồm tin tag người dùng hiện tại (`selfId`) hoặc AI Assistant (`botOpenId`). Tag `@all`, DM thường không tag, và tin chỉ chứa từ khóa đều bị bỏ qua, không quét và không phân tích. Chat với Assistant chỉ là chat `botDirectChatId` đã cấu hình. Logic nằm ở `work_queue.mjs`.
-- Từ lượt sau, chỉ tin tag bạn hoặc Assistant (`mentionsMe`) được tạo job phân tích nếu bật `autoAnalyze`. Tin không tag, dù có chữ "bug", không bị quét hay phân tích tự động.
+- Connector tìm riêng tin tag bạn (`--is-at-me`) và tin tag Assistant (`--at-chatter-ids`), gộp theo message ID và kiểm tra lại danh sách mention để loại `@all`. Lark trả tag Assistant dưới dạng App ID `cli_…` dù cấu hình sự kiện dùng Bot Open ID `ou_…`; connector đối chiếu cả App ID lấy từ `auth status`. Từ lượt sau, tin tag bạn hoặc Assistant được tạo job phân tích nếu bật `autoAnalyze`. Tin không tag, dù có chữ "bug", không bị quét hay phân tích tự động.
 - Tin do chính bạn gửi không được coi là việc giao; chúng xuất hiện trong mục **Kiểm tra Lark**.
-- Tin do app gửi bị ẩn mặc định (`includeAppMessages` để bật).
+- Tin do app gửi chỉ vào inbox khi thực sự tag bạn hoặc Assistant. Khi nâng cấp phạm vi tìm kiếm, **mọi tin Lark đã có** được hiển thị nhưng đánh dấu đã thấy ở lượt đầu, không tự phân tích hay trả lời hàng loạt; tin mới sau đó xử lý bình thường.
 - Khi nguồn lỗi, nguồn đó không được tính là đã quét, và không lấy kết quả rỗng làm bằng chứng là không có việc.
 - Tin được tag mới được ghi vào `incidents.json` trước khi đánh dấu đã thấy. Event trùng cập nhật cùng một incident. Job phân tích cập nhật trạng thái `investigating`, `review_ready`, `watching`, `replied` hoặc `needs_attention`. Sau restart, job đang chạy dở được đánh dấu `interrupted`, incident hiện trong **Cần chú ý** để kiểm tra thread và chạy lại; host chưa tự phát lại job nhằm tránh gửi trùng khi trạng thái gửi chưa chắc chắn.
 - Connector Lark xếp tuần tự các lệnh dùng user token trong cùng host. Nếu lệnh **chỉ đọc** gặp `token already refreshed by another process`, host thử lại tối đa hai lần sau độ trễ ngắn; lệnh gửi/sửa và lỗi quyền không được tự thử lại. Nếu vẫn lỗi, nguồn @me tiếp tục báo lỗi và không đánh dấu đã quét.
@@ -312,7 +312,7 @@ Trợ lý chia việc cho hai agent:
 - **Lark Culi**: mọi việc với Lark (đọc tin, tìm tin, tìm nhóm, tóm tắt nhóm, trả lời câu hỏi về chat riêng với một người, tra contact). CLI và model được chọn riêng cho Lark Culi trong **Điều phối AI → Đội AI** (mặc định Claude Haiku). **Không qua kiểm chứng**: kết quả gửi thẳng.
 - **Fullstack Developer**: code, phân tích tính năng, bug, sửa code. Dùng model đang cài đặt (model viết code chính). **Tự review**: kết quả được kiểm chứng bởi chính model đã làm ra nó, không gọi reviewer khác.
 - Tin tag bot hoặc chủ tài khoản không khớp lệnh Lark cụ thể sẽ được phân vai: hội thoại/câu hỏi không có dấu hiệu kỹ thuật đi tới Lark Culi; bug, code, API, Git, deploy và yêu cầu tính năng đi tới Fullstack Developer. Lark Culi chỉ dùng ngữ cảnh thread khi trả lời tự do, không tự nhận đã đọc tài liệu hay chat khác.
-- Web chat tự chọn agent cũng dựa vào các lượt trước trong cùng cuộc chat. Developer nhận thêm bằng chứng mới từ các nguồn phân tích đang bật (Meegle, tài liệu Lark, Grafana Loki) và trạng thái lỗi từng nguồn. Chưa có Argo CD API/CLI được xác thực trên host thì agent phải nói rõ chưa xác minh bản đang chạy, không suy từ commit hay repo.
+- Web chat tự chọn agent cũng dựa vào các lượt trước trong cùng cuộc chat. Câu hỏi tổng hợp/ưu tiên công việc tự đọc tin tag bạn hoặc Assistant trong 7 ngày từ các chat tài khoản hiện tại truy cập được, đọc thêm ngữ cảnh gần đây của tối đa bốn chat liên quan, cùng việc hoàn thành/đang mở của chính bạn trên Meegle. Developer còn nhận bằng chứng từ các nguồn phân tích đang bật (Meegle, tài liệu Lark, Grafana Loki) và trạng thái lỗi từng nguồn. Những chat riêng giữa người khác mà tài khoản hiện tại không tham gia không thể đọc. Chưa có Argo CD API/CLI được xác thực trên host thì agent phải nói rõ chưa xác minh bản đang chạy, không suy từ commit hay repo.
 - Job phân tích ghi các repo GitLab tải không được vào `repoUnavailable` và nêu rõ chúng trong ngữ cảnh của Developer. Quyền xem project trên web không đồng nghĩa với quyền clone bằng tiến trình host; thiếu mã backend phải được nói rõ, không suy từ frontend.
 
 Mỗi kết quả phân tích gửi trong Lark có dòng cuối ghi rõ **Agent · Model · cách kiểm chứng** (ví dụ `Agent: Lark Culi · Model: Claude · không kiểm chứng`). Việc đọc tin trực tiếp không dùng model nên ghi “không dùng”.

@@ -188,17 +188,15 @@ test('shows self mentions separately as connection tests', async () => {
   assert.deepEqual((await connector.getThread('oc_1', 'om_self')).map(item => item.text), ['bug #42']);
 });
 
-test('hides app notifications from the work inbox by default', async () => {
+test('includes app messages only when they explicitly tag the owner', async () => {
   const run = async (_command, args) => args[0] === 'auth'
     ? JSON.stringify({ identities: { user: { status: 'ready', openId: 'ou_self' } } })
     : JSON.stringify({ ok: true, data: { messages: [{ message_id: 'om_app', chat_id: 'oc_1',
       content: 'App setup', sender: { id: 'ou_app', sender_type: 'app', name: 'Platform' },
       mentions: [{ id: 'ou_self' }], create_time: '1796380000000' }] } });
   const connector = createPersonalLarkConnector({ run });
-  assert.equal((await connector.listMessages()).items.length, 0);
-  const connectorWithApps = createPersonalLarkConnector({ run,
-    options: { includeAppMessages: true } });
-  assert.equal((await connectorWithApps.listMessages()).items.length, 1);
+  assert.equal((await connector.listMessages()).items.length, 1);
+  assert.equal((await connector.listMessages()).diagnostics.appMessages, 1);
 });
 
 test('connector searches mentions and bug words as personal identity, deduplicates, and keeps thread context', async () => {
@@ -225,10 +223,48 @@ test('connector searches mentions and bug words as personal identity, deduplicat
   await assert.rejects(connector.sendMessage({}), /quyền gửi/);
 });
 
+test('searches owner and Assistant mentions, deduplicates and excludes @all', async () => {
+  const calls = [];
+  const raw = (id, mentions) => ({ message_id: id, chat_id: 'oc_team',
+    content: 'Please investigate', sender: { id: 'ou_reporter', name: 'Reporter' },
+    mentions, create_time: '1796380000000' });
+  const connector = createPersonalLarkConnector({ run: async (_command, args) => {
+    if (args[0] === 'auth') return JSON.stringify({ identities: { user: {
+      status: 'ready', openId: 'ou_self',
+    } } });
+    calls.push(args);
+    return JSON.stringify({ ok: true, data: { messages: args.includes('--is-at-me')
+      ? [raw('om_both', [{ id: 'ou_self' }, { id: 'ou_bot' }])]
+      : [raw('om_both', [{ id: 'ou_self' }, { id: 'ou_bot' }]),
+        raw('om_bot', [{ id: 'ou_bot' }]), raw('om_all', [{ id: 'all' }])] } });
+  }, options: { botOpenId: 'ou_bot' } });
+  const result = await connector.listMessages();
+  assert.deepEqual(result.items.map(item => item.id).sort(), ['om_bot', 'om_both']);
+  assert(result.items.every(item => item.assistantMention));
+  assert(calls.some(args => args.includes('--at-chatter-ids') && args.includes('ou_bot')));
+});
+
+test('matches the Assistant app ID returned by Lark auth status', async () => {
+  const connector = createPersonalLarkConnector({ run: async (_command, args) => {
+    if (args[0] === 'auth') return JSON.stringify({ appId: 'cli_assistant',
+      identities: { user: { status: 'ready', openId: 'ou_self' } } });
+    return JSON.stringify({ ok: true, data: { messages: args.includes('--is-at-me') ? [] : [
+      { message_id: 'om_app_tag', chat_id: 'oc_team', content: 'Help',
+        sender: { id: 'ou_reporter' }, mentions: [{ id: 'cli_assistant', name: 'AI Assistant' }],
+        create_time: '1796380000000' },
+    ] } });
+  }, options: { botOpenId: 'ou_bot' } });
+  const result = await connector.listMessages();
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].assistantMention, true);
+  assert.equal(result.items[0].mentionsMe, true);
+});
+
 test('quota errors pause repeated searches and prevent replies without fresh thread context', async () => {
   let searches = 0;
   const message = { message_id: 'om_1', chat_id: 'oc_1', content: 'bug login',
-    sender: { id: 'ou_other', name: 'Minh' }, create_time: '1796380000000' };
+    sender: { id: 'ou_other', name: 'Minh' }, mentions: [{ id: 'ou_self' }],
+    create_time: '1796380000000' };
   let quota = false;
   const run = async (_command, args) => {
     if (args[0] === 'auth') return JSON.stringify({ identities: { user: {
@@ -289,7 +325,8 @@ test('replies as bot only when bot identity is ready and never falls back to use
     } });
     if (args.includes('+messages-search')) return JSON.stringify({ ok: true, data: {
       messages: [{ message_id: 'om_bug', chat_id: 'oc_team', content: 'bug',
-        sender: { id: 'ou_reporter' }, create_time: '1796380000000' }],
+        sender: { id: 'ou_reporter' }, mentions: [{ id: 'ou_self' }],
+        create_time: '1796380000000' }],
     } });
     return JSON.stringify({ ok: true, data: { message_id: 'om_reply' } });
   };
@@ -356,7 +393,8 @@ test('downloads only image keys from the selected Lark message for analysis', as
   const calls = [];
   const message = { message_id: 'om_bug', chat_id: 'oc_team',
     content: '[Image](img_v3_example) loading mãi',
-    sender: { id: 'ou_self', name: 'Me' }, create_time: '1796380000000' };
+    sender: { id: 'ou_self', name: 'Me' }, mentions: [{ id: 'ou_self' }],
+    create_time: '1796380000000' };
   const run = async (_command, args) => {
     calls.push(args);
     if (args[0] === 'auth') return JSON.stringify({ identities: { user: {
@@ -385,7 +423,8 @@ test('recovers screenshot keys from a rich Lark message before analysis', async 
   const calls = [];
   const raw = { message_id: 'om_rich', chat_id: 'oc_bug',
     content: 'Điều tra bug này thử [Image][Image] bug',
-    sender: { id: 'ou_reporter', name: 'Reporter' }, create_time: '1796380000000' };
+    sender: { id: 'ou_reporter', name: 'Reporter' }, mentions: [{ id: 'ou_self' }],
+    create_time: '1796380000000' };
   const run = async (_command, args) => {
     calls.push(args);
     if (args[0] === 'auth') return JSON.stringify({ identities: { user: {
@@ -423,6 +462,7 @@ test('reads a group message without a Lark thread ID through mget', async () => 
   const calls = [];
   const raw = { message_id: 'om_group', chat_id: 'oc_group',
     content: 'Please check bug cid=4364', sender: { id: 'ou_reporter' },
+    mentions: [{ id: 'ou_self' }],
     create_time: '1796380000000' };
   const run = async (_command, args) => {
     calls.push(args);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeModelPolicy, reviewerCatalog, reviewerCommand,
-  verifyWithRounds, reviewPrompt, agentRoleForTask, claudeModelForTask } from './model_policy.mjs';
+  verifyWithRounds, reviewPrompt, agentRoleForTask, claudeModelForTask, modelForTask } from './model_policy.mjs';
 
 test('private introduction review checks sender direction separately from document', () => {
   const prompt = reviewPrompt('direct_intro', 'Quoc sends a document to Kane',
@@ -131,7 +131,14 @@ test('Lark Culi defaults to Haiku and Fullstack work to Opus', () => {
   assert.equal(claudeModelForTask(policy, 'solve'), 'opus');
   assert.equal(agentRoleForTask('group_document'), 'larkCuli');
   assert.equal(normalizeModelPolicy({ taskModels: { lark_agent: 'claude' } }).taskModels.lark_agent, undefined);
-  assert.throws(() => normalizeModelPolicy({ larkCuliModel: 'unknown' }), /Model Claude/);
-  assert.throws(() => normalizeModelPolicy({ fullstackModel: 'unknown' }), /Model Claude/);
+  const versioned = normalizeModelPolicy({ larkCuliModel: 'claude-haiku-4-5-20251001', fullstackModel: 'claude-opus-4-5-20251101' });
+  assert.equal(claudeModelForTask(versioned, 'lark_agent'), 'claude-haiku-4-5-20251001');
+  assert.equal(claudeModelForTask(versioned, 'solve'), 'claude-opus-4-5-20251101');
+  const codexVersioned = normalizeModelPolicy({ larkCuliCodexModel: 'gpt-5.1-codex-mini', fullstackCodexModel: 'gpt-5.1-codex' });
+  assert.equal(modelForTask(codexVersioned, 'lark_agent', 'codex'), 'gpt-5.1-codex-mini');
+  assert.equal(modelForTask(codexVersioned, 'solve', 'codex'), 'gpt-5.1-codex');
+  assert.equal(modelForTask(policy, 'solve', 'codex'), null);
+  assert.throws(() => normalizeModelPolicy({ larkCuliModel: 'bad model' }), /Tên model Claude/);
+  assert.throws(() => normalizeModelPolicy({ fullstackModel: '' }), /Tên model Claude/);
   assert.equal(claudeModelForTask(normalizeModelPolicy({ fullstackModel: 'default' }), 'solve'), null);
 });

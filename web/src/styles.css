@@ -272,6 +272,15 @@ input[aria-invalid="true"] { border-color: var(--warn); }
 }
 
 /* Điều phối AI */
+.ai-agent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ai-agent-card { display: grid; align-content: start; gap: 20px; min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); }
+.ai-agent-card h3 { margin: 4px 0 6px; font-size: 19px; }
+.ai-agent-card p { margin: 0; }
+.ai-agent-card input { width: 100%; min-width: 0; }
+.ai-review-settings > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); font-weight: 700; }
+.ai-review-settings[open] > summary { border-radius: 14px 14px 0 0; }
+.ai-review-settings > .panel { margin-top: 10px; }
+@media (max-width: 800px) { .ai-agent-grid { grid-template-columns: 1fr; } }
 .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .preset { display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
 .preset:hover:not(:disabled) { border-color: #3a4a6b; }

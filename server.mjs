@@ -32,7 +32,7 @@ import { normalizeQuotaProbe, parseQuotaReport, quotaErrorKind,
   quotaRows } from './quota_status.mjs';
 import { codingAgents, normalizeModelPolicy, pinnedProvider, resolveRoles, reviewerCatalog,
   reviewerCommand, parseReview, verifyWithRounds, agentRoleForTask,
-  claudeModelForTask } from './model_policy.mjs';
+  modelForTask } from './model_policy.mjs';
 import { buildWeeklyReport, fetchGitCommits, fetchMywork, fetchSpaceNames, weeklyDueKey } from './meegle_report.mjs';
 import { directRequestHint, markdownDocument, directMessageBody,
   safeDirectIntroduction, chatStyleEvidence,
@@ -2453,8 +2453,7 @@ async function runAgent(entry, prompt, { cwd, write = false, extraDirs = [],
   imagePaths = [], timeout = 5 * 60_000, signal, canRetry = async () => true } = {}) {
   const { result } = await withProviderFallback(entry.preferredProvider || 'auto', async provider => {
     entry.usedProvider = provider;
-    const selectedModel = provider === 'claude'
-      ? claudeModelForTask(entry.modelPolicy || modelPolicy, entry.type, entry) : null;
+    const selectedModel = modelForTask(entry.modelPolicy || modelPolicy, entry.type, provider, entry);
     entry.selectedModel = selectedModel || null;
     const [command, args] = agentCommand(provider, prompt, write, extraDirs, imagePaths);
     const toolFreeChat = !write && (entry.type === 'lark_agent' ||
@@ -2463,7 +2462,7 @@ async function runAgent(entry, prompt, { cwd, write = false, extraDirs = [],
       ? [...(selectedModel ? ['--model', selectedModel] : []),
         ...(toolFreeChat ? ['--effort', 'low', '--tools', '', '--system-prompt',
           'You are a concise Lark work assistant. Follow the user request using only the supplied context. Do not invent facts or perform actions.'] : []),
-        '--output-format', 'json'] : ['--json']));
+        '--output-format', 'json'] : [...(selectedModel ? ['--model', selectedModel] : []), '--json']));
     try {
       const output = await run(command, args, { cwd, timeout, signal });
       const parsed = parseAgentOutput(provider, output);

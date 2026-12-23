@@ -433,6 +433,7 @@ Quota Lark `99991403` là lỗi theo tháng của API. Hệ thống **không suy
 - **Người viết code** (`codingPrimary`): mặc định Claude. Nếu không sẵn sàng, chuyển sang CLI còn lại (`codingAgents`: `claude`, `codex`).
 - **Lark Culi** (`larkCuliProvider`, `larkCuliModel`): mặc định Claude Haiku cho chat và tác vụ Lark không liên quan code. Chat thường chỉ gửi tối đa 6 tin gần nhất/6.000 ký tự và chạy Claude không có công cụ, với system prompt ngắn và effort thấp. Tác vụ ghim CLI ở mục Nâng cao vẫn được ưu tiên, trừ chat Lark Culi và chat nhanh dùng cấu hình agent riêng.
 - **Fullstack Developer** (`fullstackModel`): mặc định Claude Opus cho điều tra bug, lập kế hoạch sửa, sửa code và xử lý vấn đề. Chat nhanh được chuyển về cấu hình Lark Culi. Model Claude chỉ áp dụng khi CLI thực tế là Claude; nếu fallback sang Codex thì Codex dùng cấu hình model riêng của CLI.
+- **Tên model:** mỗi agent lưu tên model riêng cho Claude và Codex. Claude nhận alias (`haiku`, `sonnet`, `opus`, `default`) hoặc ID đầy đủ như `claude-haiku-4-5-20251001`; `haiku` hiện ánh xạ tới ID Haiku 4.5 trên host. Codex nhận ID mà Codex CLI hỗ trợ. ID nhập đầy đủ được truyền nguyên vẹn qua `--model`; `default` dùng cấu hình CLI. Giá trị phải là chuỗi đơn không có khoảng trắng, tối đa 120 ký tự; khả năng model thực tế phụ thuộc CLI đang đăng nhập.
 - **Người kiểm chứng** (`reviewers`, tối đa 3 ưu tiên): các CLI kiểm chứng độc lập. Một CLI không bao giờ kiểm chứng việc của chính nó, trừ khi bật tự kiểm (mục 8.3).
 - **Số người kiểm chứng** (`reviewCount`, 1–3, mặc định 2): nếu danh sách ưu tiên thiếu, hệ thống tự thêm từ các CLI sẵn sàng.
 - **Số vòng sửa** (`maxRounds`, 1–3): mỗi vòng, người kiểm chứng góp ý, agent sửa, rồi kiểm lại. Dừng ngay khi tất cả đồng ý.
@@ -457,7 +458,7 @@ Hàm `resolveRoles()` trong `model_policy.mjs` tính vai trò **tại thời đi
 ### 8.5. Trang Điều phối AI
 
 - **Phân vai hiện tại:** ai đang viết code, ai đang kiểm chứng, lúc này.
-- **Đội AI:** chọn CLI và model cho Lark Culi/Fullstack Developer, số người kiểm chứng, danh sách ưu tiên, số vòng, công tắc kiểm chứng trả lời và bản vá, công tắc tự kiểm.
+- **Agent thực hiện:** hai thẻ Lark Culi/Fullstack Developer chọn CLI và nhập tên model Claude/Codex. **Kiểm chứng và vòng sửa** được thu gọn riêng, gồm số CLI kiểm chứng, danh sách ưu tiên, số vòng và công tắc kiểm chứng.
 - **CLI trên host:** trạng thái, phiên bản, nút **Thử chạy** (gửi một prompt nhỏ để kiểm tra headless), lệnh cài/đăng nhập.
 - **Nâng cao:** ghim model theo tác vụ.
 

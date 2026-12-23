@@ -398,12 +398,15 @@ const PINNABLE_TASKS = [
   { id: 'analyze', label: 'Phân tích tin nhắn' },
   { id: 'chat', label: 'Bot ping' },
 ];
-const CLAUDE_MODEL_OPTIONS = [
-  { value: 'default', label: 'Theo CLI' },
-  { value: 'haiku', label: 'Haiku' },
-  { value: 'sonnet', label: 'Sonnet' },
-  { value: 'opus', label: 'Opus' },
-];
+const MODEL_SUGGESTIONS = ['haiku', 'sonnet', 'opus', 'claude-haiku-4-5-20251001'];
+
+function ModelInput({ id, label, value, onChange, disabled }) {
+  return <Field label={label} htmlFor={id} hint="Nhập alias hoặc ID model mà CLI của host hỗ trợ; nhập default để dùng cấu hình CLI.">
+    <input id={id} type="text" value={value} onChange={(event) => onChange(event.target.value)}
+      disabled={disabled} list={id.includes('codex') ? 'codex-model-suggestions' : 'claude-model-suggestions'} spellCheck="false" autoCapitalize="off"
+      maxLength={120} aria-label={label} placeholder="Ví dụ: claude-haiku-4-5-20251001" />
+  </Field>;
+}
 const TASK_CLI_OPTIONS = [
   { value: 'auto', label: 'Tự động' },
   { value: 'claude', label: 'Claude' },
@@ -418,6 +421,8 @@ function fromPolicy(policy) {
     larkCuliProvider: policy.larkCuliProvider || 'claude',
     larkCuliModel: policy.larkCuliModel || 'haiku',
     fullstackModel: policy.fullstackModel || 'opus',
+    larkCuliCodexModel: policy.larkCuliCodexModel || 'default',
+    fullstackCodexModel: policy.fullstackCodexModel || 'default',
     reviewers: policy.reviewers || [],
     reviewCount: policy.reviewCount || 2,
     maxRounds: policy.maxRounds || 2,
@@ -430,7 +435,8 @@ function fromPolicy(policy) {
 
 function policyKey(policy) {
   return JSON.stringify([policy.codingPrimary, policy.larkCuliProvider,
-    policy.larkCuliModel, policy.fullstackModel, [...(policy.reviewers || [])], policy.reviewCount,
+    policy.larkCuliModel, policy.fullstackModel, policy.larkCuliCodexModel, policy.fullstackCodexModel,
+    [...(policy.reviewers || [])], policy.reviewCount,
     policy.maxRounds, policy.reviewReplies === true, policy.reviewFixes === true, policy.taskModels || {},
     policy.allowSelfReview === true]);
 }
@@ -547,68 +553,81 @@ function AiSection() {
         )}
       </Panel>
 
-      <Panel eyebrow="Cấu hình" title="Đội AI"
-        description="Các CLI kiểm chứng lẫn nhau. Để trống danh sách người kiểm chứng thì hệ thống tự chọn các CLI sẵn sàng.">
-        <Switch label="Cho phép tự kiểm khi không còn CLI nào khác"
-          description="Không khuyến nghị. Chỉ dùng khi mọi CLI khác đều không sẵn sàng; kết quả sẽ được đánh dấu là tự kiểm."
-          checked={draft.allowSelfReview} disabled={busy} onChange={(value) => edit({ allowSelfReview: value })} />
-
-        <div className="grid-2">
-          <Field label="Fullstack Developer · CLI" hint="Khi CLI này không sẵn sàng, hệ thống thử CLI còn lại.">
-            <Segmented label="Fullstack Developer CLI" disabled={busy} options={codingOptions}
-              value={draft.codingPrimary} onChange={(value) => setCoder(value)} />
-          </Field>
-          <Field label="Số người kiểm chứng" hint="Mỗi bản trả lời hoặc bản vá được kiểm chứng bởi số CLI này.">
-            <Segmented label="Số người kiểm chứng" disabled={busy}
-              options={[1, 2, 3].map((count) => ({ value: count, label: `${count} người` }))}
-              value={draft.reviewCount} onChange={(value) => edit({ reviewCount: Number(value) })} />
-          </Field>
+      <datalist id="claude-model-suggestions">
+        {MODEL_SUGGESTIONS.map((model) => <option key={model} value={model} />)}
+        <option value="default" />
+      </datalist>
+      <datalist id="codex-model-suggestions"><option value="default" /></datalist>
+      <Panel eyebrow="1 · Agent thực hiện" title="Chọn CLI và model cho từng agent"
+        description="Mỗi agent có CLI chính và tên model riêng cho Claude/Codex. Nếu chuyển sang CLI dự phòng, hệ thống dùng tên model của CLI đó.">
+        <div className="ai-agent-grid">
+          <section className="ai-agent-card" aria-label="Lark Culi">
+            <div><span className="eyebrow">Lark · liên hệ · tin nhắn</span><h3>Lark Culi</h3>
+              <p className="muted small">Đọc ngữ cảnh Lark, tra contact và soạn phản hồi.</p></div>
+            <Field label="CLI chính" hint="Khi CLI này không sẵn sàng, hệ thống thử CLI còn lại.">
+              <Segmented label="Lark Culi CLI" disabled={busy} options={codingOptions}
+                value={draft.larkCuliProvider} onChange={(value) => edit({ larkCuliProvider: value })} />
+            </Field>
+            <ModelInput id="lark-claude-model" label="Tên model Claude" value={draft.larkCuliModel}
+              disabled={busy} onChange={(value) => edit({ larkCuliModel: value })} />
+            <ModelInput id="lark-codex-model" label="Tên model Codex" value={draft.larkCuliCodexModel}
+              disabled={busy} onChange={(value) => edit({ larkCuliCodexModel: value })} />
+          </section>
+          <section className="ai-agent-card" aria-label="Fullstack Developer">
+            <div><span className="eyebrow">Code · bug · hệ thống</span><h3>Fullstack Developer</h3>
+              <p className="muted small">Điều tra vấn đề, sửa code và kiểm chứng kết quả.</p></div>
+            <Field label="CLI chính" hint="Khi CLI này không sẵn sàng, hệ thống thử CLI còn lại.">
+              <Segmented label="Fullstack Developer CLI" disabled={busy} options={codingOptions}
+                value={draft.codingPrimary} onChange={(value) => setCoder(value)} />
+            </Field>
+            <ModelInput id="fullstack-claude-model" label="Tên model Claude" value={draft.fullstackModel}
+              disabled={busy} onChange={(value) => edit({ fullstackModel: value })} />
+            <ModelInput id="fullstack-codex-model" label="Tên model Codex" value={draft.fullstackCodexModel}
+              disabled={busy} onChange={(value) => edit({ fullstackCodexModel: value })} />
+          </section>
         </div>
+        <p className="muted small">Ví dụ Claude: <code>haiku</code>, <code>claude-haiku-4-5-20251001</code>, <code>opus</code>. Với Codex, nhập đúng ID mà CLI hỗ trợ. Lưu cấu hình chỉ áp dụng cho job mới.</p>
+      </Panel>
 
-        <div className="grid-2">
-          <Field label="Lark Culi · CLI" hint="Chat và việc Lark thường dùng CLI này; tác vụ ghim ở Nâng cao vẫn được ưu tiên.">
-            <Segmented label="Lark Culi CLI" disabled={busy} options={codingOptions}
-              value={draft.larkCuliProvider} onChange={(value) => edit({ larkCuliProvider: value })} />
-          </Field>
-          <Field label="Lark Culi · model Claude" hint="Mặc định Haiku cho chat và việc Lark. Chỉ áp dụng khi CLI thực tế là Claude.">
-            <Segmented label="Lark Culi model Claude" disabled={busy} options={CLAUDE_MODEL_OPTIONS}
-              value={draft.larkCuliModel} onChange={(value) => edit({ larkCuliModel: value })} />
-          </Field>
-          <Field label="Fullstack Developer · model Claude" hint="Mặc định Opus cho điều tra bug, sửa code và xử lý vấn đề. Chỉ áp dụng khi CLI thực tế là Claude.">
-            <Segmented label="Fullstack Developer model Claude" disabled={busy} options={CLAUDE_MODEL_OPTIONS}
-              value={draft.fullstackModel} onChange={(value) => edit({ fullstackModel: value })} />
-          </Field>
-        </div>
-
-        <Field label="Người kiểm chứng ưu tiên" hint={`Đã chọn ${draft.reviewers.length}/3. CLI viết code không thể tự kiểm chứng việc của mình.`}>
-          <div className="row-actions" role="group" aria-label="Người kiểm chứng ưu tiên">
-            {clis.filter((item) => item.reviewerCapable).map((item) => {
-              const selected = draft.reviewers.includes(item.id);
-              const blocked = item.id === draft.codingPrimary || (!selected && draft.reviewers.length >= 3);
-              return (
-                <Button key={item.id} variant={selected ? 'primary' : 'ghost'}
-                  aria-pressed={selected} disabled={busy || blocked} onClick={() => toggleReviewer(item.id)}>
-                  {item.name}{!isReady(item) ? ' (chưa sẵn sàng)' : ''}
-                </Button>
-              );
-            })}
-          </div>
-        </Field>
-
-        <div className="grid-2">
-          <Field label="Số vòng sửa tối đa" hint="Mỗi vòng: người kiểm chứng góp ý, agent sửa, rồi kiểm tra lại.">
-            <Segmented label="Số vòng sửa" disabled={busy}
-              options={[1, 2, 3].map((count) => ({ value: count, label: `${count} vòng` }))}
-              value={draft.maxRounds} onChange={(value) => edit({ maxRounds: Number(value) })} />
-          </Field>
-          <div className="stack-tight">
+      <details className="ai-review-settings">
+        <summary>2 · Kiểm chứng và vòng sửa <span className="muted small">{draft.reviewReplies || draft.reviewFixes ? 'Đang bật' : 'Đang tắt'}</span></summary>
+        <Panel eyebrow="Kiểm chứng" title="Cách kiểm tra kết quả"
+          description="Tùy chọn cho tác vụ cần kiểm chứng; không ảnh hưởng model đã chọn cho hai agent.">
+          <div className="grid-2">
             <Switch label="Kiểm chứng trước khi trả lời" description="Áp dụng cho bản nháp, câu trả lời và tự trả lời trên Lark."
               checked={draft.reviewReplies} disabled={busy} onChange={(value) => edit({ reviewReplies: value })} />
             <Switch label="Kiểm chứng bản vá bug" description="Đọc diff và kết quả test, yêu cầu sửa nếu có vấn đề."
               checked={draft.reviewFixes} disabled={busy} onChange={(value) => edit({ reviewFixes: value })} />
           </div>
-        </div>
-      </Panel>
+          <div className="grid-2">
+            <Field label="Số CLI kiểm chứng" hint="Hệ thống bổ sung CLI sẵn sàng khi danh sách ưu tiên không đủ.">
+              <Segmented label="Số người kiểm chứng" disabled={busy}
+                options={[1, 2, 3].map((count) => ({ value: count, label: `${count} CLI` }))}
+                value={draft.reviewCount} onChange={(value) => edit({ reviewCount: Number(value) })} />
+            </Field>
+            <Field label="Số vòng sửa tối đa" hint="Mỗi vòng: góp ý, sửa và kiểm tra lại.">
+              <Segmented label="Số vòng sửa" disabled={busy}
+                options={[1, 2, 3].map((count) => ({ value: count, label: `${count} vòng` }))}
+                value={draft.maxRounds} onChange={(value) => edit({ maxRounds: Number(value) })} />
+            </Field>
+          </div>
+          <Field label="CLI kiểm chứng ưu tiên" hint={`Đã chọn ${draft.reviewers.length}/3. Để trống để hệ thống tự chọn.`}>
+            <div className="row-actions" role="group" aria-label="Người kiểm chứng ưu tiên">
+              {clis.filter((item) => item.reviewerCapable).map((item) => {
+                const selected = draft.reviewers.includes(item.id);
+                const blocked = item.id === draft.codingPrimary || (!selected && draft.reviewers.length >= 3);
+                return <Button key={item.id} variant={selected ? 'primary' : 'ghost'}
+                  aria-pressed={selected} disabled={busy || blocked} onClick={() => toggleReviewer(item.id)}>
+                  {item.name}{!isReady(item) ? ' (chưa sẵn sàng)' : ''}
+                </Button>;
+              })}
+            </div>
+          </Field>
+          <Switch label="Cho phép tự kiểm khi không còn CLI nào khác"
+            description="Kết quả sẽ được đánh dấu là tự kiểm."
+            checked={draft.allowSelfReview} disabled={busy} onChange={(value) => edit({ allowSelfReview: value })} />
+        </Panel>
+      </details>
 
       <Panel eyebrow="CLI trên host" title="Các CLI AI"
         description={`${clis.length} CLI đã nhận diện. Vai trò được phân tự động theo tình trạng sẵn sàng.`}

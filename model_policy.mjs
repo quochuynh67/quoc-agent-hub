@@ -10,6 +10,17 @@ export const claudeModelOptions = ['default', 'haiku', 'sonnet', 'opus'];
 const claudeModelIds = { haiku: 'claude-haiku-4-5-20251001', sonnet: 'sonnet', opus: 'opus' };
 const fullstackTasks = new Set(['analyze', 'solve', 'code_task', 'thread_task', 'draft', 'chat_task']);
 
+export function normalizeClaudeModel(value) {
+  if (typeof value !== 'string') throw new Error('Tên model Claude phải là chuỗi');
+  const model = value.trim();
+  if (!model || model.length > 120 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(model)) {
+    throw new Error('Tên model Claude chỉ gồm chữ, số, dấu chấm, gạch nối, gạch dưới hoặc dấu hai chấm (tối đa 120 ký tự)');
+  }
+  return model;
+}
+
+export const normalizeModelName = normalizeClaudeModel;
+
 export function agentRoleForTask(task, { fastChat = false, assistantRole = null } = {}) {
   if (assistantRole === 'larkCuli' || assistantRole === 'fullstack') return assistantRole;
   return fullstackTasks.has(task) && !(task === 'analyze' && fastChat)
@@ -19,7 +30,15 @@ export function agentRoleForTask(task, { fastChat = false, assistantRole = null 
 export function claudeModelForTask(policy, task, options = {}) {
   const role = agentRoleForTask(task, options);
   const model = role === 'fullstack' ? policy?.fullstackModel : policy?.larkCuliModel;
-  return claudeModelIds[model] || null;
+  return model === 'default' ? null : claudeModelIds[model] || model || null;
+}
+
+export function modelForTask(policy, task, provider, options = {}) {
+  if (provider === 'claude') return claudeModelForTask(policy, task, options);
+  if (provider !== 'codex') return null;
+  const role = agentRoleForTask(task, options);
+  const model = role === 'fullstack' ? policy?.fullstackCodexModel : policy?.larkCuliCodexModel;
+  return model === 'default' ? null : model || null;
 }
 // Non-coding task kinds that can be pinned to one CLI. A pinned task never falls back to another CLI.
 export const pinnableTasks = ['direct_draft', 'group_document', 'contact_profile', 'document_delivery',
@@ -42,12 +61,11 @@ export function normalizeModelPolicy(raw = {}, extra = []) {
   const reviewCount = raw.reviewCount ?? 2;
   const allowSelfReview = raw.allowSelfReview ?? false;
   const larkCuliProvider = raw.larkCuliProvider ?? 'claude';
-  const larkCuliModel = raw.larkCuliModel ?? 'haiku';
-  const fullstackModel = raw.fullstackModel ?? 'opus';
+  const larkCuliModel = normalizeClaudeModel(raw.larkCuliModel ?? 'haiku');
+  const fullstackModel = normalizeClaudeModel(raw.fullstackModel ?? 'opus');
+  const larkCuliCodexModel = normalizeModelName(raw.larkCuliCodexModel ?? 'default');
+  const fullstackCodexModel = normalizeModelName(raw.fullstackCodexModel ?? 'default');
   if (!codingAgents.includes(larkCuliProvider)) throw new Error('CLI Lark Culi phải là Claude hoặc Codex');
-  if (!claudeModelOptions.includes(larkCuliModel) || !claudeModelOptions.includes(fullstackModel)) {
-    throw new Error('Model Claude phải là mặc định, Haiku, Sonnet hoặc Opus');
-  }
   if (typeof allowSelfReview !== 'boolean') throw new Error('Cờ tự kiểm không hợp lệ');
   if (!codingAgents.includes(codingPrimary)) {
     throw new Error('Agent viết code phải là Claude hoặc Codex');
@@ -75,7 +93,7 @@ export function normalizeModelPolicy(raw = {}, extra = []) {
   }
   const taskModels = normalizeTaskModels(raw.taskModels);
   return { codingPrimary, codingFallback: codingPrimary === 'claude' ? 'codex' : 'claude',
-    larkCuliProvider, larkCuliModel, fullstackModel,
+    larkCuliProvider, larkCuliModel, fullstackModel, larkCuliCodexModel, fullstackCodexModel,
     reviewers, reviewCount, maxRounds, reviewReplies, reviewFixes, taskModels, allowSelfReview };
 }
 

@@ -2,7 +2,7 @@
 
 ![Mockup giao diện Trợ lý chat Agent Hub](docs/agent-hub-chat-mockup.svg)
 
-![Mockup màn hình Việc cần xử lý Agent Hub](docs/agent-hub-inbox-mockup.svg)
+![Mockup màn hình Các tác vụ Agent Hub](docs/agent-hub-inbox-mockup.svg)
 
 *Mockup dùng dữ liệu minh họa; giao diện thực tế phụ thuộc vào kết nối và cấu hình của host.*
 
@@ -12,7 +12,7 @@ Agent Hub là trạm làm việc AI chạy trên một máy host luôn bật. N�
 
 **Ý tưởng trình bày với Vincent:** biến mỗi kết quả AI thành một *workspace có thể tiếp tục*, thay vì một file hoặc ảnh chụp rời. Một link mở ra bản xem, source, lịch sử phiên bản, prompt và skill đã dùng, cùng nút tiếp tục trên môi trường được cấp quyền. Người nhận nhìn thấy kết quả trước; khi cần mới mở phần kỹ thuật để làm tiếp.
 
-**Pilot hiện có:** [Agent Hub trên GitHub](https://github.com/quochuynh67/quoc-agent-hub) là link chung cho source, hướng dẫn chạy, [manifest bàn giao mẫu](artifact-manifest.example.json), [skill tiếp tục công việc](skills/agent-hub-handoff/SKILL.md) và [mockup Trợ lý chat](docs/agent-hub-chat-mockup.svg), [mockup Việc cần xử lý](docs/agent-hub-inbox-mockup.svg). Đây là bản chạy trên host cá nhân để thử luồng Lark → bằng chứng → agent → bản nháp/job. Nó **chưa** là nơi chạy chung của công ty; người khác muốn chạy phải clone repo và cấu hình quyền, CLI, secret trên máy của họ.
+**Pilot hiện có:** [Agent Hub trên GitHub](https://github.com/quochuynh67/quoc-agent-hub) là link chung cho source, hướng dẫn chạy, [manifest bàn giao mẫu](artifact-manifest.example.json), [skill tiếp tục công việc](skills/agent-hub-handoff/SKILL.md) và [mockup Trợ lý chat](docs/agent-hub-chat-mockup.svg), [mockup Các tác vụ](docs/agent-hub-inbox-mockup.svg). Đây là bản chạy trên host cá nhân để thử luồng Lark → bằng chứng → agent → bản nháp/job. Nó **chưa** là nơi chạy chung của công ty; người khác muốn chạy phải clone repo và cấu hình quyền, CLI, secret trên máy của họ.
 
 | Tầng Vincent đề xuất | Trải nghiệm cần đạt | Tình trạng pilot và bước tiếp theo |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Các điểm quan trọng:
 Giao diện (`web/src`):
 
 - `pages/Today.jsx` — trang Overall.
-- `pages/Inbox.jsx` — Việc cần xử lý.
+- `pages/Inbox.jsx` — Các tác vụ.
 - `pages/Direct.jsx` — Nhắn tin riêng.
 - `pages/Assistant.jsx` — Trợ lý chat.
 - `pages/System.jsx` — Hệ thống: Kết nối, Source code, Nguồn phân tích, Điều phối AI, Quota, Tự động hóa, Bảo mật & lưu trữ.
@@ -195,7 +195,7 @@ Các khóa chính:
 Lưu ý:
 
 - `lookbackDays` bị giới hạn trong 1–30 ngày, mặc định 7.
-- `bugKeywords` không còn dùng để quét. Hệ thống chỉ lấy tin có tag bạn hoặc Assistant (xem §7 Việc cần xử lý).
+- `bugKeywords` không còn dùng để quét. Hệ thống chỉ lấy tin có tag bạn hoặc Assistant (xem §7 Các tác vụ).
 - `targets` của Slack và Lark là **danh sách cho phép**. Dịch vụ không tự quét mọi kênh hay DM.
 - `config.local.json` cũng có thể khai báo `meegleProjects` và `larkDocument.url` (nguồn Meegle và Lark Wiki).
 - Tuyệt đối không ghi secret vào file cấu hình. Dùng biến môi trường, Keychain hoặc `tokenCommand`.
@@ -291,7 +291,7 @@ Argo CD dùng `argo_cd.mjs` để đọc `GET /api/v1/applications` qua HTTPS, c
 
 ## 7. Tính năng
 
-### 7.1. Việc cần xử lý (Inbox)
+### 7.1. Các tác vụ (Inbox)
 
 - Quét định kỳ các nguồn đã cấu hình. Lượt quét đầu tiên của mỗi nguồn chỉ ghi mốc tin đã thấy, không tự xử lý tin cũ.
 - **Follow-up trong thread.** Sau khi một thread được tag, tin tiếp theo của chủ tài khoản trong cùng thread (trong 2 giờ) được trả lời theo ngữ cảnh nếu nhắc tới bạn/Assistant hoặc là lựa chọn số đang chờ. Trạng thái nằm trong bộ nhớ, khởi động lại host sẽ xóa.

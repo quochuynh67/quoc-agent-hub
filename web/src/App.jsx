@@ -15,7 +15,7 @@ import { requirementSeverity, severityOf } from './lib/readiness.js';
 
 const TITLES = {
   overall: 'Overall',
-  inbox: 'Việc cần xử lý',
+  inbox: 'Các tác vụ',
   direct: 'Nhắn tin riêng',
   assistant: 'Trợ lý chat',
   system: 'Hệ thống',

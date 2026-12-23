@@ -6,7 +6,7 @@ import { formatTime } from '../lib/format.js';
 
 const NAV = [
   { id: 'overall', label: 'Overall', icon: LayoutDashboard },
-  { id: 'inbox', label: 'Việc cần xử lý', icon: Inbox },
+  { id: 'inbox', label: 'Các tác vụ', icon: Inbox },
   { id: 'direct', label: 'Nhắn tin riêng', icon: Send },
   { id: 'assistant', label: 'Trợ lý chat', icon: Bot },
   { id: 'system', label: 'Hệ thống', icon: SlidersHorizontal },

@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 
-export const PAGES = ['today', 'inbox', 'direct', 'assistant', 'system'];
+export const PAGES = ['overall', 'inbox', 'direct', 'assistant', 'system'];
+
+export function canonicalHash(hash) {
+  return String(hash || '').replace(/^#\/today(?=\/|\?|$)/, '#/overall');
+}
 
 // Hash routes keep each page linkable: #/inbox?job=…, #/system/sources.
 export function parseHash(hash) {
-  const raw = (hash || '').replace(/^#\/?/, '');
+  const raw = canonicalHash(hash).replace(/^#\/?/, '');
   const [path, query = ''] = raw.split('?');
   const [page, section] = path.split('/');
   return {
-    page: PAGES.includes(page) ? page : 'today',
+    page: PAGES.includes(page) ? page : 'overall',
     section: section || null,
     params: Object.fromEntries(new URLSearchParams(query)),
   };
@@ -17,7 +21,14 @@ export function parseHash(hash) {
 export function useRoute() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
   useEffect(() => {
-    const onChange = () => setRoute(parseHash(window.location.hash));
+    const onChange = () => {
+      const canonical = canonicalHash(window.location.hash);
+      if (canonical !== window.location.hash) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${canonical}`);
+      }
+      setRoute(parseHash(canonical));
+    };
+    onChange();
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);

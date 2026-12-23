@@ -8,7 +8,25 @@
 
 Agent Hub là trạm làm việc AI chạy trên một máy host luôn bật. Nó đọc tin từ Lark (tài khoản cá nhân và bot), Slack, repo local, GitLab và các nguồn log do bạn cấu hình; sau đó dùng Claude Code hoặc Codex để phân tích, soạn trả lời và chuẩn bị bản vá. Mọi việc gửi ra ngoài đều cần người dùng xác nhận, trừ khi bạn bật tự động trả lời.
 
-Tài liệu này là **nguồn duy nhất** cho dự án. Cả Claude Code (qua `CLAUDE.md`) và Codex (qua `AGENTS.md`) đều phải đọc tài liệu này trước khi sửa code. Khi thay đổi hành vi, cập nhật đúng mục liên quan ở đây trong cùng thay đổi.
+## Đề xuất P0: một link cho sản phẩm AI
+
+**Ý tưởng trình bày với Vincent:** biến mỗi kết quả AI thành một *workspace có thể tiếp tục*, thay vì một file hoặc ảnh chụp rời. Một link mở ra bản xem, source, lịch sử phiên bản, prompt và skill đã dùng, cùng nút tiếp tục trên môi trường được cấp quyền. Người nhận nhìn thấy kết quả trước; khi cần mới mở phần kỹ thuật để làm tiếp.
+
+**Pilot hiện có:** [Agent Hub trên GitHub](https://github.com/quochuynh67/quoc-agent-hub) là link chung cho source, hướng dẫn chạy, [manifest bàn giao mẫu](artifact-manifest.example.json), [skill tiếp tục công việc](skills/agent-hub-handoff/SKILL.md) và [mockup Trợ lý chat](docs/agent-hub-chat-mockup.svg), [mockup Việc cần xử lý](docs/agent-hub-inbox-mockup.svg). Đây là bản chạy trên host cá nhân để thử luồng Lark → bằng chứng → agent → bản nháp/job. Nó **chưa** là nơi chạy chung của công ty; người khác muốn chạy phải clone repo và cấu hình quyền, CLI, secret trên máy của họ.
+
+| Tầng Vincent đề xuất | Trải nghiệm cần đạt | Tình trạng pilot và bước tiếp theo |
+| --- | --- | --- |
+| 1. Chia sẻ | Một URL mở được kết quả, biết ai làm, bản nào, source ở đâu, tiếp tục từ đâu | Repo + README + mockup đã có. Chuẩn hóa một manifest cho mỗi artifact với `title`, `owner`, `preview`, `source`, `version`, `prompt`, `skills`, `run` và quyền xem. |
+| 2. Chạy chung | Mở link để chạy prototype/agent, fork và tiếp tục trên đúng prompt + skill | Cần dịch vụ preview/sandbox theo phiên, lưu artifact và phiên bản, quyền theo nhóm, giới hạn tài nguyên. CLI cá nhân vẫn có thể là công cụ tạo artifact. |
+| 3. Nội bộ 24/7 | Agent và dữ liệu chạy trên hạ tầng công ty, không phụ thuộc laptop | Cần database, hàng đợi bền vững, secret vault, SSO, audit log, giám sát và cơ chế duyệt trước hành động có tác động. Host hiện tại chỉ là bằng chứng sản phẩm. |
+
+**Đề xuất P0 cụ thể:** chọn một prototype đang làm trong nhóm, tạo một bản ghi artifact có link xem, repo/commit, prompt, skill, người sở hữu và hướng dẫn chạy. Một đồng nghiệp chưa tham gia dự án mở link, hiểu kết quả và tiếp tục một thay đổi nhỏ mà không cần hỏi lại tác giả. Đo thời gian từ lúc mở link đến lúc có bản sửa đầu tiên; đó là thước đo trực tiếp cho mục tiêu “không phải giải thích lại”.
+
+**Kịch bản trình bày 5 phút:** (1) mở hai mockup để cho thấy đầu vào công việc và đầu ra agent; (2) mở một job đã hoàn thành để chỉ nguồn bằng chứng, bản nháp và trạng thái kiểm chứng; (3) chỉ repo/commit và lệnh chạy trên máy mới; (4) minh họa manifest `prompt + skills + run` mà người kế tiếp sẽ nhận; (5) kết bằng một quyết định: chọn artifact pilot và người phụ trách chỗ lưu/preview tầng 1. Các màn hình chứa tin công việc thật chỉ demo trong môi trường được cấp quyền.
+
+**Điểm cần chốt với nhóm:** ai được xem và fork artifact; prototype nào làm pilot đầu tiên; artifact nào cần chạy trực tiếp; prompt/skill được lưu ở repo hay registry; thời gian giữ bản preview; giới hạn chi phí và quyền của agent. Tầng 1 nên chứng minh khả năng bàn giao trước khi cam kết hạ tầng tầng 2–3.
+
+Tài liệu này là **nguồn duy nhất về hành vi và setup** của dự án. Manifest và skill chỉ đóng gói thông tin bàn giao cho người tiếp tục. Cả Claude Code (qua `CLAUDE.md`) và Codex (qua `AGENTS.md`) đều phải đọc README trước khi sửa code. Khi thay đổi hành vi, cập nhật đúng mục liên quan ở đây trong cùng thay đổi.
 
 Mục lục: [1. Kiến trúc](#1-kiến-trúc) · [2. Cấu trúc thư mục](#2-cấu-trúc-thư-mục) · [3. Yêu cầu](#3-yêu-cầu) · [4. Chạy](#4-chạy) · [5. Cấu hình](#5-cấu-hình) · [6. Kết nối tích hợp](#6-kết-nối-tích-hợp) · [7. Tính năng](#7-tính-năng) · [8. Điều phối AI](#8-điều-phối-ai) · [9. Dữ liệu và bảo mật](#9-dữ-liệu-và-bảo-mật) · [10. API](#10-api) · [11. Kiểm thử và build](#11-kiểm-thử-và-build) · [12. Quy ước khi nhiều agent cùng phát triển](#12-quy-ước-khi-nhiều-agent-cùng-phát-triển) · [13. Sự cố thường gặp](#13-sự-cố-thường-gặp) · [14. Đã biết và việc còn lại](#14-đã-biết-và-việc-còn-lại)
 
@@ -63,14 +81,14 @@ Các điểm quan trọng:
 
 Giao diện (`web/src`):
 
-- `pages/Today.jsx` — Tổng quan.
+- `pages/Today.jsx` — trang Overall.
 - `pages/Inbox.jsx` — Việc cần xử lý.
 - `pages/Direct.jsx` — Nhắn tin riêng.
 - `pages/Assistant.jsx` — Trợ lý chat.
 - `pages/System.jsx` — Hệ thống: Kết nối, Source code, Nguồn phân tích, Điều phối AI, Quota, Tự động hóa, Bảo mật & lưu trữ.
 - `host.jsx` — kết nối tới host, `useHost()` cung cấp `call`, `run`, `snapshot`, `jobs`.
 - `lib/api.js` — hàm `api(endpoint, token, path, {body})`.
-- `lib/route.js` — định tuyến bằng hash: `#/today`, `#/inbox`, `#/direct`, `#/assistant`, `#/system/<mục>`.
+- `lib/route.js` — định tuyến bằng hash: `#/overall`, `#/inbox`, `#/direct`, `#/assistant`, `#/system/<mục>`. Link `#/today` cũ tự chuyển sang `#/overall`.
 
 ## 3. Yêu cầu
 
@@ -529,7 +547,7 @@ Kiểm tra trước khi báo hoàn thành:
 
 Dự án được phát triển xen kẽ bằng Claude Code và Codex. Để hai bên không giẫm lên nhau:
 
-- **Một tài liệu duy nhất:** `README.md` này. `CLAUDE.md` và `AGENTS.md` chỉ trỏ tới đây. Không tạo thêm file tài liệu rời; ghi vào mục liên quan ở đây.
+- **Một tài liệu hành vi duy nhất:** `README.md` này. `CLAUDE.md` và `AGENTS.md` chỉ trỏ tới đây. Manifest và skill bàn giao chỉ mô tả cách tiếp tục pilot; thay đổi hành vi vẫn cập nhật mục liên quan ở đây.
 - **Đọc trước khi sửa:** mục 1, 2 và mục liên quan đến phần sẽ sửa.
 - **Không commit hoặc push** nếu người dùng không yêu cầu. Khi được yêu cầu, commit message kết thúc bằng `Co-Authored-By: <tên model> <noreply@anthropic.com>` (Claude) hoặc tương ứng với agent đang làm việc; PR kết thúc bằng dòng `🤖 Generated with [Claude Code](https://claude.com/claude-code)` khi dùng Claude Code.
 - **Không đưa secret, token, `config.local.json`, `data/local/`, ảnh QR, ID cá nhân** vào commit, log hay tin nhắn.

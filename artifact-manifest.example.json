@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "agent-hub-pilot",
+  "title": "Agent Hub — work inbox and AI assistant",
+  "status": "pilot",
+  "owner": "quochuynh67",
+  "source": {
+    "repository": "https://github.com/quochuynh67/quoc-agent-hub",
+    "branch": "main"
+  },
+  "preview": [
+    "docs/agent-hub-chat-mockup.svg",
+    "docs/agent-hub-inbox-mockup.svg"
+  ],
+  "handoffPrompt": "Read README.md and the agent-hub-handoff skill. Reproduce the current build, choose one improvement, cite the code and evidence, and leave a reviewable change. Do not copy local config, tokens, chat history or contact data into the artifact.",
+  "skills": ["skills/agent-hub-handoff/SKILL.md"],
+  "run": [
+    "cd web && npm ci && npm run build",
+    "cd .. && cp config.example.json config.local.json",
+    "node start_local.mjs"
+  ],
+  "setupNote": "Edit config.local.json for this host and review automation settings before starting. The example file is not a credential store.",
+  "requiresLocalSetup": [
+    "AI CLI authentication",
+    "Lark profile and permissions if Lark is used",
+    "machine-specific paths and secrets"
+  ]
+}

@@ -801,7 +801,7 @@ function AutomationSection() {
     }), { success: 'Đã lưu tự động hóa.' });
   }
   return (
-    <Panel eyebrow="Tự động hóa" title="Hành vi tự động" description="Quét định kỳ và tạm dừng nằm ở trang Tổng quan. Ở đây chỉ chỉnh cách agent tự xử lý và trả lời.">
+    <Panel eyebrow="Tự động hóa" title="Hành vi tự động" description="Quét định kỳ và tạm dừng nằm ở trang Overall. Ở đây chỉ chỉnh cách agent tự xử lý và trả lời.">
       <div className="stack-tight">
         <Switch label="Tự phân tích tin mới" description="Khi có tin tag bạn hoặc báo bug, agent tự phân tích."
           checked={automation.autoAnalyze === true} disabled={busy} onChange={(value) => save({ autoAnalyze: value })} />

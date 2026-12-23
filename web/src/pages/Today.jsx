@@ -72,7 +72,7 @@ function PipelineCard({ snapshot, jobs }) {
     { title: 'Tin đi vào', tone: lark?.connected ? 'ok' : 'warn', status: lark?.connected ? 'Lark đã kết nối' : 'Lark cần kiểm tra',
       detail: `Slack: ${slack?.connected ? 'đã kết nối' : 'chưa kết nối'}`, go: 'inbox', action: 'Xem tin' },
     { title: 'Phát hiện việc', tone: scan.paused ? 'warn' : 'ok', status: scan.paused ? 'Đã dừng quét' : 'Đang theo dõi',
-      detail: `Tự phân tích: ${automation.autoAnalyze ? 'bật' : 'tắt'}`, go: 'today', action: null },
+      detail: `Tự phân tích: ${automation.autoAnalyze ? 'bật' : 'tắt'}`, go: 'overall', action: null },
     { title: 'Tìm bằng chứng', tone: repoCount || sources ? 'info' : 'warn', status: `${repoCount} repo · ${sources} nguồn CLI bật`,
       detail: workspace.root ? `Thư mục: ${workspace.root}` : 'Chưa chọn thư mục repo', go: 'system/code', action: 'Cấu hình nguồn' },
     { title: 'Suy luận & kiểm chứng', tone: readyAi.length ? 'ok' : 'warn', status: `${primary === 'claude' ? 'Claude' : 'Codex'} là agent chính`,

@@ -5,7 +5,7 @@ import { go } from '../lib/route.js';
 import { formatTime } from '../lib/format.js';
 
 const NAV = [
-  { id: 'today', label: 'Tổng quan', icon: LayoutDashboard },
+  { id: 'overall', label: 'Overall', icon: LayoutDashboard },
   { id: 'inbox', label: 'Việc cần xử lý', icon: Inbox },
   { id: 'direct', label: 'Nhắn tin riêng', icon: Send },
   { id: 'assistant', label: 'Trợ lý chat', icon: Bot },

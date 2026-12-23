@@ -14,7 +14,7 @@ import SystemPage from './pages/System.jsx';
 import { requirementSeverity, severityOf } from './lib/readiness.js';
 
 const TITLES = {
-  today: 'Tổng quan',
+  overall: 'Overall',
   inbox: 'Việc cần xử lý',
   direct: 'Nhắn tin riêng',
   assistant: 'Trợ lý chat',
@@ -62,14 +62,14 @@ function Workspace() {
     inbox: attention ? { value: attention, tone: 'info' } : null,
     system: redCount || yellowCount || error
       ? { value: redCount || yellowCount || '!', tone: redCount ? 'bad' : 'warn' } : null,
-    today: running ? { value: running, tone: 'ok' } : null,
+    overall: running ? { value: running, tone: 'ok' } : null,
   };
   if (!snapshot) return <ConnectScreen />;
   const page = route.page;
   return (
     <Shell page={page} badges={badges} title={TITLES[page]}>
       {error && <p className="banner error" role="alert">{error}</p>}
-      {page === 'today' && <TodayPage nodes={nodes} />}
+      {page === 'overall' && <TodayPage nodes={nodes} />}
       {page === 'inbox' && <InboxPage params={route.params} />}
       {page === 'direct' && <DirectPage params={route.params} />}
       {page === 'assistant' && <AssistantPage />}

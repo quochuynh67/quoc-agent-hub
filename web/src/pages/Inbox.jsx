@@ -537,7 +537,7 @@ export default function InboxPage({ params }) {
             </div>
             {visible.length === 0 && (
               <Empty title={messages.length ? 'Không có tin khớp bộ lọc' : 'Chưa có tin cần xử lý'}>
-                Lượt quét tiếp theo ở trang Tổng quan. Tin bạn tự gửi nằm trong mục Tin thử bên dưới.
+                Lượt quét tiếp theo ở trang Overall. Tin bạn tự gửi nằm trong mục Tin thử bên dưới.
               </Empty>
             )}
             <ul className="message-list">
